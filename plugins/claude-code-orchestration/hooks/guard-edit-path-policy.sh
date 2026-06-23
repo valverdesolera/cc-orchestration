@@ -12,7 +12,17 @@ path=ti.get("file_path") or ti.get("notebook_path") or ti.get("path") or ""
 print(path); print(agent)' 2>/dev/null || true)"
 file_path="$(printf '%s\n' "$parsed" | sed -n '1p')"; agent_type="$(printf '%s\n' "$parsed" | sed -n '2p')"
 [[ -z "$file_path" ]] && exit 0
-project_dir="${CLAUDE_PROJECT_DIR:-$(pwd)}"; rel_path="$file_path"
+project_dir="${CLAUDE_PROJECT_DIR:-$(pwd)}"
+# Normalize Windows (Git Bash/MSYS) paths so project-relative matching works:
+# backslash -> forward slash, and drive "C:/..." -> "/c/..." (MSYS form). No-op on macOS/Linux.
+case "$(uname -s 2>/dev/null || true)" in
+  MINGW*|MSYS*|CYGWIN*)
+    file_path="${file_path//\\//}"; project_dir="${project_dir//\\//}"
+    case "$file_path" in [A-Za-z]:/*) _drv="${file_path%%:*}"; file_path="/$(printf '%s' "$_drv" | tr 'A-Z' 'a-z')/${file_path#*:/}";; esac
+    case "$project_dir" in [A-Za-z]:/*) _drv="${project_dir%%:*}"; project_dir="/$(printf '%s' "$_drv" | tr 'A-Z' 'a-z')/${project_dir#*:/}";; esac
+    ;;
+esac
+rel_path="$file_path"
 case "$rel_path" in "$project_dir"/*) rel_path="${rel_path#$project_dir/}";; ./*) rel_path="${rel_path#./}";; esac
 block(){ printf '%s\n' "$1" >&2; exit 2; }
 prefix="${CLAUDE_OVERLAY_AGENT_PREFIX:-}"; agent_base="$agent_type"; [[ -n "$prefix" && "$agent_base" == "$prefix"* ]] && agent_base="${agent_base#$prefix}"
