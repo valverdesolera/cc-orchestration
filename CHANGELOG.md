@@ -6,6 +6,21 @@ For the canonical changes summaries (with full rationale and references to speci
 
 ---
 
+## [3.2.14] — 2026-07-24
+
+### Fixed
+- **`new-worktree.sh` wrapper aborted mid-setup on Windows when `rsync` is absent.** The generated wrapper copied `.worktreeinclude` directories with `rsync -a --ignore-existing`, but `rsync` does not ship with Git-for-Windows and the wrapper runs under `set -euo pipefail` — so on Windows it aborted immediately after `git worktree add`, before copying env files or applying `skip-worktree` to `.mcp.json`, leaving a half-configured worktree with no explanation. Now guarded by `command -v rsync`, falling back to `cp -rn "$src/." "$dst/"` (equivalent for this use: recursive, never clobbers existing files), with a warning to stderr if the destination still doesn't exist.
+- **New worktrees were never auto-bootstrapped.** The wrapper's final step runs `install_repo_bootstrap.sh` inside the new worktree, but looked for it only at `$script_dir/../install_repo_bootstrap.sh`. The bootstrap actually deploys itself to `$state_dir/install_repo_bootstrap.sh` — the same directory as the wrapper, not the parent — so this step silently no-opped since it was introduced. Now iterates two candidates (`$script_dir/install_repo_bootstrap.sh` first, then the old `../` path for older layouts) and runs the first executable one.
+
+### Why
+- Both bugs live inside the `<<'WRAP'` heredoc in `bootstrap/install_repo_bootstrap.sh` that generates `new-worktree.sh`. Confirmed on the maintainer's Windows machine: worktree creation had to be manually completed with a temporary `rsync` shim, and no worktree had ever been auto-bootstrapped.
+
+### Post-update steps
+1. `/plugin marketplace update`
+2. `/plugin update`
+3. **Restart Claude Code**
+4. Re-run `install_repo_bootstrap.sh` in each repo to regenerate `new-worktree.sh` — the wrapper is generated, not shipped, so existing worktree scripts won't pick up the fix until the installer runs again.
+
 ## [3.2.12] — 2026-05-25
 
 ### Added
