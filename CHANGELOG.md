@@ -6,6 +6,45 @@ For the canonical changes summaries (with full rationale and references to speci
 
 ---
 
+## [3.2.16] — 2026-07-29
+
+### Fixed
+- **`guard-git-and-dangerous-bash.sh` inspected the wrong repository.** All nine git inspections — staged files, author identity, forbidden/temp artifacts, AI attribution, and the outgoing-commit scan — ran in the hook's own working directory, ignoring the repository the inspected command actually targeted. A `cd <other-repo> && git commit` failed with a spurious "no staged files found for commit"; more seriously, whenever it did not block, every one of those checks was validating an unrelated tree, so the guard was giving false assurance for any repo outside the session's project directory. The hook now resolves the target from a leading `cd` or a `git -C` and enters it before inspecting. Resolution fails closed in three cases: a command naming more than one distinct directory (so the check cannot be pointed at a decoy while the real operation goes elsewhere), any use of `--git-dir`/`--work-tree` (which can decouple the inspected tree from the operated one), and a target directory that cannot be entered.
+- **`git -C <repo> commit` skipped every commit check.** Both inspection blocks were gated on the literal substrings `"git commit"` and `"git push"`, which `git -C <dir> commit` does not contain — so staged-file, forbidden-artifact, author-identity and AI-attribution checks were all silently bypassed. Both gates now use a form-tolerant pattern. This was pre-existing, but the repo-targeting fix above makes cross-repo commits practical and would have made the bypass far easier to reach.
+
+### Why
+- Found while fixing 3.2.15: committing the changelog entry for that release from a session whose project directory was a different repo was refused as "no staged files found", despite three files being staged. Investigating the false positive surfaced the wider correctness problem — the guard had never been checking the right tree in that situation.
+
+### Notes
+- Repo resolution is gated to commands the hook actually inspects, so ordinary commands are unaffected: `mkdir -p new && cd new && npm init` and any command merely containing the text `--git-dir` still pass.
+- Verified with a 13-case matrix: the previously-broken `cd <repo> && git commit` and `git -C <repo> commit` now inspect correctly and block on staged Markdown; ambiguous multi-directory targets, `--git-dir` redirects and unenterable targets all fail closed; non-git and read-only-git commands (`npm test`, `echo --git-dir`, `git status`) are unaffected.
+
+### Known related issues, not fixed here
+- **Only the first line of a command reaches the guard.** `command` is extracted with `sed -n '1p'`, so a `Co-Authored-By: Claude` trailer on a later line of a multi-line `-m` string is invisible to the attribution check. Previously masked by the wrong-repo bug; now reachable and worth a follow-up.
+- The Markdown placement guard still blocks edits to this repo's own `CHANGELOG.md`, since it sits at the repo root rather than under `docs/ignored/`.
+
+### Post-update steps
+1. `/plugin marketplace update`
+2. `/plugin update`
+3. **Restart Claude Code**
+
+## [3.2.15] — 2026-07-29
+
+### Fixed
+- **`guard-edit-path-policy.sh` blocked every Markdown write outside the project directory.** The final rule requires Markdown to live under `docs/ignored/`, but it matched on `rel_path`, which stays absolute whenever the target sits outside `CLAUDE_PROJECT_DIR`. Those paths fell through to the catch-all `*.md` arm and were refused — making it impossible to write Markdown anywhere outside the repo, including the user's own Claude memory store at `~/.claude/projects/<project>/memory/*.md`. The placement rule is inherently repo-relative, so it is now applied only when the target resolves inside the project. Every other guard (team-visible config, env/secrets, `.module-context.md`, per-agent scoping) remains unconditional.
+
+### Why
+- Direct follow-on to the Windows path normalization in 3.2.14. Surfaced when a session tried to persist infrastructure learnings to the maintainer's Claude memory folder and was refused by a repo-hygiene rule that has no jurisdiction outside the repo. Verified with six cases: out-of-project Markdown allowed; in-project stray Markdown still blocked; `docs/ignored/**` still allowed; `secrets/` and `.env` still blocked both inside and outside the project; non-Markdown outside the project unaffected.
+
+### Known related issues, not fixed here
+- **`guard-git-and-dangerous-bash.sh` has the same class of bug.** All nine of its git inspections (staged files, author identity, forbidden artifacts, AI attribution, outgoing-commit scan) run in the hook's own working directory, ignoring the repository the inspected command actually targets. A `cd <other-repo> && git commit` therefore fails with a spurious "no staged files found for commit". A fix must resolve the target from a leading `cd` or `git -C` and fail closed when a command names more than one distinct directory, so the target cannot be spoofed by chaining `cd` into a second repo.
+- **The Markdown guard blocks edits to this repo's own `CHANGELOG.md`**, which sits at the repo root rather than under `docs/ignored/`. Maintaining the changelog requires `CLAUDE_ALLOW_MARKDOWN_OUTSIDE_IGNORED=1`.
+
+### Post-update steps
+1. `/plugin marketplace update`
+2. `/plugin update`
+3. **Restart Claude Code**
+
 ## [3.2.14] — 2026-07-24
 
 ### Fixed
