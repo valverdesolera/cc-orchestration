@@ -559,7 +559,20 @@ if [[ -f "$repo/.worktreeinclude" ]]; then
       # Directory pattern
       src="$repo/${pattern%/}"
       dst="$path/${pattern%/}"
-      [[ -d "$src" ]] && { mkdir -p "$dst"; rsync -a --ignore-existing "$src/" "$dst/"; }
+      if [[ -d "$src" ]]; then
+        mkdir -p "$dst"
+        # rsync is absent from stock Git-for-Windows, so fall back to cp.
+        # "cp -rn" matches "rsync -a --ignore-existing" for this use: recursive,
+        # and never clobbers a file already present in the new tree.
+        if command -v rsync >/dev/null 2>&1; then
+          rsync -a --ignore-existing "$src/" "$dst/"
+        else
+          cp -rn "$src/." "$dst/" 2>/dev/null || true
+          if [[ ! -e "$dst" ]]; then
+            echo "WARNING: could not copy $src into the new worktree." >&2
+          fi
+        fi
+      fi
     else
       # Glob pattern; copy matching files
       shopt -s nullglob
@@ -580,10 +593,18 @@ if git -C "$path" ls-files --error-unmatch .mcp.json >/dev/null 2>&1; then
 fi
 
 # Run bootstrap in the new worktree so it gets the same Git hooks + excludes.
+# The installer normally sits beside this wrapper; the parent directory is
+# checked too, for older install layouts.
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [[ -x "$script_dir/../install_repo_bootstrap.sh" ]]; then
-  "$script_dir/../install_repo_bootstrap.sh" --repo "$path" --yes
-fi
+for _cco_installer in \
+  "$script_dir/install_repo_bootstrap.sh" \
+  "$script_dir/../install_repo_bootstrap.sh"
+do
+  if [[ -x "$_cco_installer" ]]; then
+    "$_cco_installer" --repo "$path" --yes
+    break
+  fi
+done
 WRAP
 
   chmod +x "$state_dir/new-branch.sh" "$state_dir/new-worktree.sh"
