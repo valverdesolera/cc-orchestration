@@ -22,8 +22,12 @@ case "$(uname -s 2>/dev/null || true)" in
     case "$project_dir" in [A-Za-z]:/*) _drv="${project_dir%%:*}"; project_dir="/$(printf '%s' "$_drv" | tr 'A-Z' 'a-z')/${project_dir#*:/}";; esac
     ;;
 esac
-rel_path="$file_path"
-case "$rel_path" in "$project_dir"/*) rel_path="${rel_path#$project_dir/}";; ./*) rel_path="${rel_path#./}";; esac
+rel_path="$file_path"; in_project=1
+case "$rel_path" in
+  "$project_dir"/*) rel_path="${rel_path#$project_dir/}";;
+  ./*) rel_path="${rel_path#./}";;
+  /*|[A-Za-z]:/*) in_project=0;;
+esac
 block(){ printf '%s\n' "$1" >&2; exit 2; }
 prefix="${CLAUDE_OVERLAY_AGENT_PREFIX:-}"; agent_base="$agent_type"; [[ -n "$prefix" && "$agent_base" == "$prefix"* ]] && agent_base="${agent_base#$prefix}"
 case "$rel_path" in .claude/*|CLAUDE.md|.mcp.json) [[ "${CLAUDE_ALLOW_TEAM_CLAUDE_CONFIG_EDIT:-}" == "1" ]] || block "Blocked: private overlay must not edit team-visible Claude Code config ($rel_path).";; esac
@@ -36,5 +40,9 @@ case "$agent_base" in
   documentation-reviewer) case "$rel_path" in docs/ignored/*Documentation.md|docs/ignored/context/*|docs/ignored/context/**/*|docs/ignored/workbooks/*|docs/ignored/workbooks/**/*|docs/ignored/implementation/*|docs/ignored/implementation/**/*) ;; *.md|*.markdown) [[ "${CLAUDE_ALLOW_DURABLE_DOC_EDIT:-}" == "1" && "${CLAUDE_ALLOW_MARKDOWN_OUTSIDE_IGNORED:-}" == "1" ]] || block "Blocked: durable committed Markdown edits need explicit override.";; *) block "Blocked: documentation-reviewer should edit only Markdown docs/context/workbooks.";; esac;;
   code-reviewer|backend-bug-finder|frontend-bug-finder|performance-reviewer|pr-reviewer|pre-push-guardian|requirements-product-analyst) block "Blocked: $agent_type is read-only/finder/reviewer scoped.";;
 esac
-case "$rel_path" in docs/ignored/*.md|docs/ignored/**/*.md|CLAUDE.local.md) exit 0;; *.md|*.markdown) [[ "${CLAUDE_ALLOW_MARKDOWN_OUTSIDE_IGNORED:-}" == "1" ]] || block "Blocked: Markdown docs should be under docs/ignored unless explicitly requested.";; esac
+# The docs/ignored placement rule is repo-relative and cannot meaningfully apply
+# to targets outside the project (e.g. the user's ~/.claude memory store).
+if [[ "$in_project" == "1" ]]; then
+  case "$rel_path" in docs/ignored/*.md|docs/ignored/**/*.md|CLAUDE.local.md) exit 0;; *.md|*.markdown) [[ "${CLAUDE_ALLOW_MARKDOWN_OUTSIDE_IGNORED:-}" == "1" ]] || block "Blocked: Markdown docs should be under docs/ignored unless explicitly requested.";; esac
+fi
 exit 0
