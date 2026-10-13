@@ -2,7 +2,7 @@
 name: environment-doctor
 description: Use to verify the user's runtime environment - installed plugins, MCP server health, CLI tool versions, and required-vs-optional dependencies - against the canonical reference/recommended-plugins.json. Read-only. Warns the human about anything missing, disabled, unhealthy, or out of date.
 disallowedTools: Edit, Write, NotebookEdit, Agent
-model: sonnet
+model: opus
 effort: high
 maxTurns: 30
 color: yellow

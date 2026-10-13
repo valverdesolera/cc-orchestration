@@ -4,7 +4,7 @@ description: Use after code changes to review every changed/added/deleted file f
   correctness, codebase patterns, implementation-stage alignment, edge cases, placeholders,
   comments, security, and maintainability.
 disallowedTools: Edit, Write, NotebookEdit, Agent
-model: sonnet
+model: opus
 effort: high
 maxTurns: 50
 color: red

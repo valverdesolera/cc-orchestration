@@ -3,7 +3,7 @@ name: external-documentation-researcher
 description: Use when implementation depends on frameworks, SDKs, cloud services, APIs, MCPs, or tooling documentation. Grounds
   the plan in authoritative sources.
 disallowedTools: NotebookEdit, Agent
-model: sonnet
+model: opus
 effort: high
 maxTurns: 40
 color: cyan

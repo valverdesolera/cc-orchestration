@@ -3,7 +3,7 @@ name: codebase-researcher
 description: Use before coding to find relevant files, architecture, dependencies, conventions, tests, configuration, existing
   patterns, and likely ownership. Can be run in parallel by area.
 disallowedTools: NotebookEdit, Agent
-model: sonnet
+model: opus
 effort: high
 maxTurns: 50
 color: cyan

@@ -2,7 +2,7 @@
 name: refactor-cleanup-agent
 description: Use after review identifies unnecessary complexity, drift from approved
   plan, weak implementation, duplicated logic, or cleanup needs.
-model: sonnet
+model: opus
 effort: high
 maxTurns: 60
 color: cyan

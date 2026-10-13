@@ -5,7 +5,7 @@ description: Use proactively when the user reports backend bugs, API errors, fai
   latency regressions, queue failures, integration failures, or suspicious backend
   behavior. Investigates and diagnoses without editing code.
 disallowedTools: Edit, Write, NotebookEdit, Agent
-model: sonnet
+model: opus
 effort: high
 color: red
 skills:

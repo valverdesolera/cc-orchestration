@@ -3,7 +3,7 @@ name: merge-conflict-resolver
 description: Use only after explicit human confirmation when merge conflicts, divergent
   branches, or PR update conflicts need a targeted resolution. Edits only conflicted
   or explicitly approved files.
-model: sonnet
+model: opus
 effort: high
 maxTurns: 50
 color: orange

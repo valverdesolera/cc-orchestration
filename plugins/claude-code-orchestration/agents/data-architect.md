@@ -2,7 +2,7 @@
 name: data-architect
 description: Use proactively for any change involving database schemas, migrations, query patterns, ORM mappings, DB clients, connection pooling, indexes, transactions, replication, or data contracts (event schemas, message payloads, API DTOs that wrap stored data). Read-only investigation + design recommendations; does not run migrations.
 disallowedTools: Edit, Write, NotebookEdit, Agent
-model: sonnet
+model: opus
 effort: high
 color: teal
 skills:

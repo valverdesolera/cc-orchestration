@@ -6,6 +6,24 @@ For the canonical changes summaries (with full rationale and references to speci
 
 ---
 
+## [3.2.17] — 2026-10-13
+
+### Changed
+- **22 specialist agents now pin `model: opus` instead of `model: sonnet`.** Planning and research: `requirements-product-analyst`, `external-documentation-researcher`, `codebase-researcher`, `parallel-research-coordinator`, `implementation-planner`, `architecture-enforcer`, `data-architect`. Implementation and test: `coding-agent`, `test-agent`, `refactor-cleanup-agent`. Review and gates: `code-reviewer`, `documentation-reviewer`, `performance-reviewer`, `pre-push-guardian`. Bug-finding: `backend-bug-finder`, `frontend-bug-finder`. Git, PR and worktree: `git-version-control-agent`, `merge-conflict-resolver`, `pr-creator`, `pr-reviewer`, `worktree-manager`. Environment: `environment-doctor`.
+- **The six forked `run-*` skills inherit the change.** `run-backend-bug-finder`, `run-frontend-bug-finder`, `run-pr-review`, `run-pre-push-guardian`, `run-documentation-review` and `run-environment-doctor` fork into the agents above and set no model of their own.
+
+### Why
+- **Frontmatter `model:` wins over everything except a per-dispatch argument.** It takes precedence over both main-session inheritance and any configured default subagent model, so every specialist — including the planner, coding agent and reviewers that gate quality — ran on Sonnet even when the main session ran on Opus. Only an explicit per-dispatch `model` argument overrode it, which depended on the orchestrator remembering to pass it.
+
+### Notes
+- `comment-policy-checker` intentionally stays on Haiku; it is a pattern-matching gate. `engineering-orchestrator` and `meta-architecture-reviewer` were already Opus. `effort:` levels are unchanged.
+- Expect higher per-cycle token cost, most visibly in fan-out steps (`plan-review-cycle`, parallel research). A per-dispatch `model` argument still overrides the frontmatter when a cheaper model is wanted for a specific call.
+
+### Post-update steps
+1. `/plugin marketplace update`
+2. `/plugin update`
+3. **Restart Claude Code**
+
 ## [3.2.16] — 2026-07-29
 
 ### Fixed

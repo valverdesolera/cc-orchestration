@@ -2,7 +2,7 @@
 name: parallel-research-coordinator
 description: Read-only planner/synthesizer for multi-area parallel codebase research. Produces per-round decomposition plans, consistency findings across parallel researchers, gap-fill plans, and a final synthesis. Does NOT itself dispatch subagents — the orchestrator (main thread) does all dispatching, per the Claude Code platform rule that subagents cannot spawn other subagents. The orchestrator invokes this agent for planning, then dispatches `codebase-researcher` subagents directly. Each parallel researcher writes to its own `docs/ignored/context/<area>/Research-<timestamp>.md`. See `parallel-codebase-research-cycle` skill for the procedure, and CLAUDE.md §25 for the platform constraint.
 disallowedTools: Edit, Write, NotebookEdit, Agent
-model: sonnet
+model: opus
 effort: high
 color: cyan
 skills:

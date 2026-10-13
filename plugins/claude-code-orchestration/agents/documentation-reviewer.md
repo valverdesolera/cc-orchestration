@@ -3,7 +3,7 @@ name: documentation-reviewer
 description: Use after implementation or review to update official docs and detect
   stale, incorrect, contradictory, or missing documentation while keeping temporary
   docs uncommitted.
-model: sonnet
+model: opus
 effort: high
 maxTurns: 50
 color: purple

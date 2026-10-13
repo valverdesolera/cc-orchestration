@@ -3,7 +3,7 @@ name: pre-push-guardian
 description: Use immediately before commit or push to inspect staged/outgoing files, validation evidence, commit messages,
   temporary artifacts, docs/ignored, secrets, and Claude/AI attribution.
 disallowedTools: Edit, Write, NotebookEdit, Agent
-model: sonnet
+model: opus
 effort: high
 maxTurns: 35
 color: red

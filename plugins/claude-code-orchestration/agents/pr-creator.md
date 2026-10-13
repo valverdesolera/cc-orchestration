@@ -2,7 +2,7 @@
 name: pr-creator
 description: Use proactively when the user asks to create, draft, update, review, or prepare a GitHub pull request. Inspects
   git changes, repository PR conventions, recent merged PRs, risks, tests, and optionally creates the PR with gh.
-model: sonnet
+model: opus
 maxTurns: 30
 color: green
 skills:

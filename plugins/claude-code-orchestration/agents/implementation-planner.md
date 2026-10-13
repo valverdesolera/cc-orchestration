@@ -3,7 +3,7 @@ name: implementation-planner
 description: Use after requirements and research to create implementation stages,
   file ownership, migration strategy, edge cases, validation plan, documentation plan,
   and human-review checkpoints.
-model: sonnet
+model: opus
 effort: high
 maxTurns: 50
 color: orange

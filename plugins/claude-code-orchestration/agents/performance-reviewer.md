@@ -3,7 +3,7 @@ name: performance-reviewer
 description: Use when a change may affect latency, throughput, scaling, resource usage, database queries, queues, caching,
   or demand elasticity. Reviews without editing.
 disallowedTools: Edit, Write, NotebookEdit, Agent
-model: sonnet
+model: opus
 effort: high
 maxTurns: 40
 color: pink

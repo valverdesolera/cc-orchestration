@@ -6,7 +6,7 @@ description: Use proactively when the user reports frontend bugs, JavaScript err
   failures, Playwright test failures, or production frontend errors. Investigates
   and diagnoses without editing code.
 disallowedTools: Edit, Write, NotebookEdit, Agent
-model: sonnet
+model: opus
 effort: high
 maxTurns: 50
 color: purple

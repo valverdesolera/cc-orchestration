@@ -3,7 +3,7 @@ name: pr-reviewer
 description: Use to review an existing pull request or branch for correctness, tests, docs, risks, conventions, security,
   performance, and stale implementation docs.
 disallowedTools: Edit, Write, NotebookEdit, Agent
-model: sonnet
+model: opus
 effort: high
 maxTurns: 50
 color: red

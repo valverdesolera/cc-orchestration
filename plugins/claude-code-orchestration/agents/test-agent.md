@@ -3,7 +3,7 @@ name: test-agent
 description: Use after code review for a completed implementation stage to create/update
   targeted tests, run existing affected tests, run builds, and report verification
   evidence.
-model: sonnet
+model: opus
 effort: high
 maxTurns: 70
 color: green

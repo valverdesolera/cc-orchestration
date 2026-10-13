@@ -2,7 +2,7 @@
 name: coding-agent
 description: Use after an implementation stage has been approved to make the minimal
   code changes for that stage only.
-model: sonnet
+model: opus
 effort: high
 maxTurns: 70
 color: green

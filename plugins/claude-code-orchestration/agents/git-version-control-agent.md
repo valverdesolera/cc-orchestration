@@ -2,7 +2,7 @@
 name: git-version-control-agent
 description: Use for safe branch creation, git status/diff inspection, commit preparation, upstream checks, merge conflict
   analysis, and repository version-control conventions.
-model: sonnet
+model: opus
 effort: high
 maxTurns: 40
 color: yellow

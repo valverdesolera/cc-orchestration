@@ -2,7 +2,7 @@
 name: requirements-product-analyst
 description: Use before implementation to convert a request into acceptance criteria, non-goals, edge cases, open questions,
   and assumption checks. This agent must prevent silent assumptions.
-model: sonnet
+model: opus
 effort: high
 maxTurns: 30
 color: yellow

@@ -2,7 +2,7 @@
 name: worktree-manager
 description: Use when creating, inspecting, or cleaning up git worktrees for parallel Claude Code sessions, branch isolation,
   and environment duplication planning.
-model: sonnet
+model: opus
 effort: high
 maxTurns: 40
 color: blue
